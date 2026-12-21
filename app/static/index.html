@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>International Student Career Navigator</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Career Navigator</h1>
+    <div id="account" hidden>
+      <span id="account-email"></span>
+      <button id="logout" type="button" class="quiet">Log out</button>
+    </div>
+  </header>
+
+  <main>
+    <p id="message" role="alert"></p>
+
+    <section id="login-view" hidden>
+      <h2>Log in or create an account</h2>
+      <p>This is a demo. Use a made-up email and password, not your real details.</p>
+      <form id="login-form">
+        <label for="email">Email</label>
+        <input id="email" type="email" autocomplete="username" required>
+        <label for="password">Password (at least 8 characters)</label>
+        <input id="password" type="password" autocomplete="current-password"
+               minlength="8" maxlength="128" required>
+        <div class="row">
+          <button type="submit" value="login">Log in</button>
+          <button type="submit" value="register" class="quiet">Create account</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="checklist-view" hidden>
+      <h2>Document checklist</h2>
+      <p id="progress"></p>
+      <ul id="items"></ul>
+      <form id="add-form" class="row">
+        <label for="new-title" class="visually-hidden">New item</label>
+        <input id="new-title" maxlength="200" placeholder="Add your own item" required>
+        <button type="submit">Add</button>
+      </form>
+    </section>
+  </main>
+
+  <footer>Not legal advice. Confirm your documents and dates with your DSO.</footer>
+  <script src="app.js"></script>
+</body>
+</html>

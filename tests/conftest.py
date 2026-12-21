@@ -14,6 +14,7 @@ from psycopg.conninfo import make_conninfo
 @pytest.fixture(scope="session")
 def client():
     load_dotenv()
+    os.environ["COOKIE_SECURE"] = "false"  # the test client uses plain http
     dev_url = os.environ["DATABASE_URL"]
     name = f"navigator_test_{uuid.uuid4().hex[:8]}"
     with psycopg.connect(dev_url, autocommit=True, connect_timeout=5) as admin:
@@ -27,3 +28,23 @@ def client():
         finally:
             os.environ["DATABASE_URL"] = dev_url
             admin.execute(sql.SQL("DROP DATABASE {}").format(sql.Identifier(name)))
+
+
+@pytest.fixture
+def new_user(client):
+    """Return a function that registers a user and gives back their own client."""
+
+    def register():
+        browser = TestClient(client.app)
+        response = browser.post(
+            "/api/auth/register",
+            json={
+                "email": f"student-{uuid.uuid4().hex[:8]}@example.com",
+                "password": "demo-password",
+            },
+        )
+        assert response.status_code == 201
+        browser.email = response.json()["email"]
+        return browser
+
+    return register

@@ -12,7 +12,7 @@ FlyRank Internship · Backend Track · Capstone
 |---|---|
 | M1. One-pager | Done: [docs/one-pager.md](docs/one-pager.md) |
 | M2. Walking skeleton | Done: `POST /api/opt-timelines` |
-| M3. Remaining features | Not started |
+| M3. Remaining features | In progress: login and document checklist done |
 | M4. Run steps, seed script, demo path, concept map | Not started |
 | M5. Overview document | Not started |
 
@@ -49,11 +49,13 @@ python -m venv .venv
 pip install -r requirements-dev.txt
 copy .env.example .env          # then set your own POSTGRES_PASSWORD in .env
 docker compose up -d --wait     # PostgreSQL on port 5433
-uvicorn app.main:app            # http://127.0.0.1:8000/docs
+uvicorn app.main:app            # app: http://127.0.0.1:8000, API docs: /docs
 python -m pytest                # needs the database running
 ```
 
-There is no login yet, so run it locally with made-up dates only.
+If you already have a `.env` from an earlier version, compare it with `.env.example`: `COOKIE_SECURE=false` is needed for local http.
+
+Use made-up details only. The OPT timeline endpoint is not behind login yet; that comes with the deadline tracker.
 
 ## Future ideas
 

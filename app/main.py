@@ -3,15 +3,18 @@
 import logging
 from contextlib import asynccontextmanager
 from datetime import date, datetime
+from pathlib import Path
 from typing import Annotated
+from urllib.parse import urlsplit
 
 import psycopg
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
-from app import db
+from app import auth, checklist, db
 from app.opt_rules import SOURCE_URL, NoFilingWindowError, opt_filing_window
 
 load_dotenv()  # does not override variables that are already set
@@ -31,6 +34,23 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="International Student Career Navigator", lifespan=lifespan)
+app.include_router(auth.router)
+app.include_router(checklist.router)
+
+
+@app.middleware("http")
+async def block_cross_site_writes(request: Request, call_next):
+    """Stop other websites from using a logged-in visitor's cookie (CSRF)."""
+    origin = request.headers.get("origin")
+    if (
+        request.method not in {"GET", "HEAD", "OPTIONS"}
+        and origin is not None
+        and urlsplit(origin).netloc != request.headers.get("host")
+    ):
+        return JSONResponse(
+            status_code=403, content={"detail": "Cross-site request blocked."}
+        )
+    return await call_next(request)
 
 
 class OptTimelineRequest(BaseModel):
@@ -70,3 +90,9 @@ def create_opt_timeline(body: OptTimelineRequest) -> OptTimeline:
         body.program_end_date, body.dso_recommendation_date, window
     )
     return OptTimeline(**db.get_opt_timeline(timeline_id))
+
+
+# Last, so the API routes above are matched first.
+app.mount(
+    "/", StaticFiles(directory=Path(__file__).parent / "static", html=True), name="web"
+)
