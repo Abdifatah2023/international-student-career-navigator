@@ -1,0 +1,20 @@
+services:
+  db:
+    # pgvector image: plain PostgreSQL 17 plus the extension the Q&A feature needs later.
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: navigator
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: navigator
+    ports:
+      # Port 5433 avoids a clash with a PostgreSQL already installed on 5432.
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U navigator -h 127.0.0.1"]
+      interval: 2s
+      retries: 30
+
+volumes:
+  pgdata:

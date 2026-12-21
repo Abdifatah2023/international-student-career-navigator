@@ -11,7 +11,7 @@ FlyRank Internship · Backend Track · Capstone
 | Milestone | State |
 |---|---|
 | M1. One-pager | Done: [docs/one-pager.md](docs/one-pager.md) |
-| M2. Walking skeleton | Not started |
+| M2. Walking skeleton | Done: `POST /api/opt-timelines` |
 | M3. Remaining features | Not started |
 | M4. Run steps, seed script, demo path, concept map | Not started |
 | M5. Overview document | Not started |
@@ -41,7 +41,19 @@ Python and PostgreSQL, on free tiers or local tools only.
 
 ## Running it
 
-There is nothing to run yet. Exact steps will be added in M4.
+You need Python 3.13 and Docker. Commands are for Windows PowerShell. Full clean-machine steps will be added in M4.
+
+```powershell
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements-dev.txt
+copy .env.example .env          # then set your own POSTGRES_PASSWORD in .env
+docker compose up -d --wait     # PostgreSQL on port 5433
+uvicorn app.main:app            # http://127.0.0.1:8000/docs
+python -m pytest                # needs the database running
+```
+
+There is no login yet, so run it locally with made-up dates only.
 
 ## Future ideas
 

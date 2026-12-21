@@ -15,7 +15,7 @@ Examples of the rules a student has to track:
 | File for the STEM OPT extension | Up to 90 days before the current OPT ends, and within 60 days of the DSO's STEM OPT recommendation |
 | Unemployment allowed | 90 days in total on post-completion OPT, 150 days in total with the STEM extension |
 
-Source: [USCIS Policy Manual, Volume 2, Part F, Chapter 5](https://www.uscis.gov/policy-manual/volume-2-part-f-chapter-5). Checked through search results on 2026-12-20. The page itself must be re-read before these rules are coded.
+Source: [USCIS Policy Manual, Volume 2, Part F, Chapter 5](https://www.uscis.gov/policy-manual/volume-2-part-f-chapter-5). Read on 2026-12-20. The page does not say how to count days, so the app counts calendar days.
 
 ## Users
 
