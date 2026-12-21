@@ -74,6 +74,17 @@
         <button type="submit">Add</button>
       </form>
     </section>
+
+    <section>
+      <h2>Employer sponsorship history</h2>
+      <p>Search for an employer to see its past H-1B decisions.</p>
+      <form id="employer-form" class="row">
+        <label for="employer-name" class="visually-hidden">Employer name</label>
+        <input id="employer-name" type="search" maxlength="100" placeholder="Employer name" required>
+        <button type="submit">Search</button>
+      </form>
+      <div id="employer-results" aria-live="polite"></div>
+    </section>
     </div>
   </main>
 

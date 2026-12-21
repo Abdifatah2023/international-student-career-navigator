@@ -45,3 +45,17 @@ CREATE TABLE IF NOT EXISTS sent_reminders (
     sent_at       TIMESTAMPTZ NOT NULL DEFAULT now(),
     PRIMARY KEY (user_id, deadline_key, deadline_date, days_before)
 );
+
+-- Loaded by scripts/seed.py from data/employers_fy2023.csv.
+CREATE TABLE IF NOT EXISTS employers (
+    name                 TEXT NOT NULL,
+    fiscal_year          INTEGER NOT NULL,
+    initial_approvals    INTEGER NOT NULL,
+    initial_denials      INTEGER NOT NULL,
+    continuing_approvals INTEGER NOT NULL,
+    continuing_denials   INTEGER NOT NULL,
+    -- Letters and digits only, so "Walmart" finds "WAL MART ASSOCIATES INC".
+    search_name          TEXT NOT NULL GENERATED ALWAYS AS
+                         (regexp_replace(lower(name), '[^a-z0-9]', '', 'g')) STORED,
+    PRIMARY KEY (name, fiscal_year)
+);

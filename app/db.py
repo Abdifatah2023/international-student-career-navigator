@@ -192,3 +192,37 @@ def send_once(
         if new:
             send(new)
         return len(new)
+
+
+def replace_employers(rows: list[dict]) -> int:
+    with connect() as conn, conn.cursor() as cur:
+        cur.execute("DELETE FROM employers")
+        cur.executemany(
+            """
+            INSERT INTO employers (name, fiscal_year, initial_approvals, initial_denials,
+                                   continuing_approvals, continuing_denials)
+            VALUES (%(name)s, %(fiscal_year)s, %(initial_approvals)s, %(initial_denials)s,
+                    %(continuing_approvals)s, %(continuing_denials)s)
+            """,
+            rows,
+        )
+        return len(rows)
+
+
+def search_employers(search_name: str, limit: int) -> list[dict]:
+    """Names that start with the search come first, then the largest employers."""
+    with connect() as conn:
+        return conn.execute(
+            """
+            SELECT name, fiscal_year, initial_approvals, initial_denials,
+                   continuing_approvals, continuing_denials
+            FROM employers
+            WHERE strpos(search_name, %(q)s) > 0
+            ORDER BY starts_with(search_name, %(q)s) DESC,
+                     initial_approvals + initial_denials
+                     + continuing_approvals + continuing_denials DESC,
+                     name
+            LIMIT %(limit)s
+            """,
+            {"q": search_name, "limit": limit},
+        ).fetchall()

@@ -26,6 +26,8 @@ function showLogin() {
   $("items").replaceChildren();
   $("deadlines").replaceChildren();
   $("dates-form").reset();
+  $("employer-form").reset();
+  $("employer-results").replaceChildren();
   $("account").hidden = true;
   $("dashboard").hidden = true;
   $("login-view").hidden = false;
@@ -104,6 +106,56 @@ function renderTracker(tracker) {
     li.append(what, day, when, sourceLink(deadline.source_url, deadline.label));
     return li;
   }));
+}
+
+const EMPLOYER_COLUMNS = [
+  ["Employer", "name"],
+  ["Year", "fiscal_year"],
+  ["New: approved", "initial_approvals"],
+  ["New: denied", "initial_denials"],
+  ["Continuing: approved", "continuing_approvals"],
+  ["Continuing: denied", "continuing_denials"],
+];
+
+function element(tag, text, className = "") {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  node.className = className;
+  return node;
+}
+
+function renderEmployers(result) {
+  const parts = [];
+  if (result.employers.length) {
+    const table = document.createElement("table");
+    const head = table.createTHead().insertRow();
+    for (const [title] of EMPLOYER_COLUMNS) {
+      const th = element("th", title);
+      th.scope = "col";
+      head.append(th);
+    }
+    const body = table.createTBody();
+    for (const employer of result.employers) {
+      const row = body.insertRow();
+      for (const [, key] of EMPLOYER_COLUMNS) {
+        // The year is a label, so it gets no thousands separator.
+        const value = employer[key];
+        row.append(element("td", key === "fiscal_year" ? value : value.toLocaleString("en-US")));
+      }
+    }
+    const scroll = document.createElement("div");
+    scroll.className = "scroll";
+    scroll.append(table);
+    parts.push(scroll);
+    if (result.more) {
+      parts.push(element("p", "Only the first matches are shown. Type more of the name."));
+    }
+  } else {
+    parts.push(element("p", "No match in this data. Try a shorter or legal company name."));
+  }
+  const note = element("p", `${result.note} `, "note");
+  note.append(sourceLink(result.source_url, "employer data"));
+  $("employer-results").replaceChildren(...parts, note);
 }
 
 // User text is only ever set with textContent, so it can never run as HTML.
@@ -185,6 +237,15 @@ $("add-form").addEventListener("submit", (event) => {
     items.push(await api("POST", "/checklist", { title: $("new-title").value }));
     $("add-form").reset();
     render();
+  });
+});
+
+$("employer-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  run(async () => {
+    $("employer-results").replaceChildren();
+    const query = new URLSearchParams({ q: $("employer-name").value });
+    renderEmployers(await api("GET", `/employers?${query}`));
   });
 });
 

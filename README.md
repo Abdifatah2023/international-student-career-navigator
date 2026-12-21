@@ -12,7 +12,7 @@ FlyRank Internship · Backend Track · Capstone
 |---|---|
 | M1. One-pager | Done: [docs/one-pager.md](docs/one-pager.md) |
 | M2. Walking skeleton | Done: one OPT endpoint, since replaced by the deadline tracker |
-| M3. Remaining features | In progress: login, document checklist, deadline tracker and email reminders done |
+| M3. Remaining features | In progress: login, document checklist, deadline tracker, email reminders and employer lookup done |
 | M4. Run steps, seed script, demo path, concept map | Not started |
 | M5. Overview document | Not started |
 
@@ -49,6 +49,7 @@ python -m venv .venv
 pip install -r requirements-dev.txt
 copy .env.example .env          # first time only; then set your own POSTGRES_PASSWORD in .env
 docker compose up -d --wait     # PostgreSQL, test inbox and reminder job
+python -m scripts.seed          # loads the employer data
 uvicorn app.main:app            # app: http://127.0.0.1:8000, API docs: /docs
 python -m pytest                # needs the database running
 ```
@@ -71,6 +72,12 @@ docker compose exec reminders python -m scripts.send_reminders --today 2027-04-2
 ```
 
 A simulated day is saved as really sent, so use it only with demo accounts. After changing the code, rebuild with `docker compose up -d --build --wait`.
+
+### Employer data
+
+`data/employers_fy2023.csv` holds the 500 employers with the most decisions in the FY 2023 file from the [USCIS H-1B Employer Data Hub](https://www.uscis.gov/archive/h-1b-employer-data-hub-files). `scripts/build_employer_extract.py` made it by adding up each employer's rows.
+
+The USCIS file is not a full year: it adds up to about 177,000 approvals, while [USCIS reported 386,318](https://www.uscis.gov/sites/default/files/document/reports/OLA_Signed_H-1B_Characteristics_Congressional_Report_FY2023.pdf) for FY 2023. The app says so next to every result.
 
 ## Future ideas
 

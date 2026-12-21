@@ -11,7 +11,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from app import auth, checklist, db, deadlines
+from app import auth, checklist, db, deadlines, employers
 
 load_dotenv()  # does not override variables that are already set
 
@@ -28,6 +28,7 @@ app = FastAPI(title="International Student Career Navigator", lifespan=lifespan)
 app.include_router(auth.router)
 app.include_router(checklist.router)
 app.include_router(deadlines.router)
+app.include_router(employers.router)
 
 
 @app.middleware("http")
