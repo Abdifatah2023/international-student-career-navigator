@@ -36,6 +36,10 @@ class User(BaseModel):
     email: str
 
 
+def hash_password(password: str) -> str:
+    return _hasher.hash(password)
+
+
 def _hash_token(token: str) -> bytes:
     return hashlib.sha256(token.encode()).digest()
 
@@ -68,7 +72,7 @@ CurrentUser = Annotated[User, Depends(current_user)]
 def register(body: Credentials, response: Response) -> User:
     try:
         user_id = db.create_user(
-            body.email, _hasher.hash(body.password), DEFAULT_CHECKLIST
+            body.email, hash_password(body.password), DEFAULT_CHECKLIST
         )
     except db.EmailTakenError as exc:
         raise HTTPException(

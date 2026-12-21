@@ -60,6 +60,12 @@ def get_user_by_email(email: str) -> dict | None:
         ).fetchone()
 
 
+def delete_user(email: str) -> None:
+    """Delete a user and, through the foreign keys, everything they own."""
+    with connect() as conn:
+        conn.execute("DELETE FROM users WHERE email = %s", (email,))
+
+
 def create_session(token_hash: bytes, user_id: int, lifetime: timedelta) -> None:
     with connect() as conn:
         conn.execute("DELETE FROM sessions WHERE expires_at <= now()")
