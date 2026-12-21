@@ -1,0 +1,11 @@
+# Runs the reminder job every day with the cron that comes with Alpine Linux.
+FROM python:3.13-alpine
+WORKDIR /srv
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY app app
+COPY db db
+COPY scripts scripts
+COPY scripts/reminders.crontab /etc/crontabs/root
+# Run once at start too, in case the computer was off at the scheduled time.
+CMD ["sh", "-c", "python -m scripts.send_reminders; exec crond -f"]

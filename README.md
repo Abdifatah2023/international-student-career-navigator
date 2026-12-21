@@ -12,7 +12,7 @@ FlyRank Internship · Backend Track · Capstone
 |---|---|
 | M1. One-pager | Done: [docs/one-pager.md](docs/one-pager.md) |
 | M2. Walking skeleton | Done: one OPT endpoint, since replaced by the deadline tracker |
-| M3. Remaining features | In progress: login, document checklist and deadline tracker done |
+| M3. Remaining features | In progress: login, document checklist, deadline tracker and email reminders done |
 | M4. Run steps, seed script, demo path, concept map | Not started |
 | M5. Overview document | Not started |
 
@@ -48,7 +48,7 @@ python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements-dev.txt
 copy .env.example .env          # first time only; then set your own POSTGRES_PASSWORD in .env
-docker compose up -d --wait     # PostgreSQL on port 5433
+docker compose up -d --wait     # PostgreSQL, test inbox and reminder job
 uvicorn app.main:app            # app: http://127.0.0.1:8000, API docs: /docs
 python -m pytest                # needs the database running
 ```
@@ -58,6 +58,19 @@ Set the password before the first `docker compose up`. PostgreSQL keeps the pass
 If you already have a `.env` from an earlier version, compare it with `.env.example`: `COOKIE_SECURE=false` is needed for local http.
 
 Use made-up details only.
+
+### Email reminders
+
+A cron container emails reminders 30, 7 and 1 day before each date. It runs daily at 08:00 New York time and once when it starts. If a run is missed, the next one catches up. No reminder is sent twice.
+
+Emails go to a local test inbox at http://127.0.0.1:8025, not to real addresses. To run the job by hand, or as if it were another day:
+
+```powershell
+docker compose exec reminders python -m scripts.send_reminders
+docker compose exec reminders python -m scripts.send_reminders --today 2027-04-24
+```
+
+A simulated day is saved as really sent, so use it only with demo accounts. After changing the code, rebuild with `docker compose up -d --build --wait`.
 
 ## Future ideas
 

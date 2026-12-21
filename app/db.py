@@ -1,11 +1,16 @@
 """PostgreSQL access. All SQL is parameterized."""
 
 import os
+from collections.abc import Callable
 from datetime import timedelta
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import psycopg
 from psycopg.rows import dict_row
+
+if TYPE_CHECKING:
+    from app.reminders import Reminder
 
 SCHEMA_PATH = Path(__file__).resolve().parent.parent / "db" / "schema.sql"
 
@@ -20,6 +25,8 @@ def connect() -> psycopg.Connection:
 
 def apply_schema() -> None:
     with connect() as conn:
+        # The app and the reminder job may start together, so take turns.
+        conn.execute("SELECT pg_advisory_xact_lock(1)")
         conn.execute(SCHEMA_PATH.read_text(encoding="utf-8"))
 
 
@@ -147,3 +154,41 @@ def save_student_dates(user_id: int, dates: dict) -> None:
             """,
             {"user_id": user_id, **dates},
         )
+
+
+def list_reminder_recipients() -> list[dict]:
+    with connect() as conn:
+        return conn.execute(
+            """
+            SELECT users.id AS user_id, users.email, program_end_date,
+                   opt_recommendation_date, opt_end_date, stem_recommendation_date
+            FROM student_dates JOIN users ON users.id = student_dates.user_id
+            ORDER BY users.id
+            """
+        ).fetchall()
+
+
+def send_once(
+    user_id: int,
+    reminders: "list[Reminder]",
+    send: "Callable[[list[Reminder]], None]",
+) -> int:
+    """Record the reminders not sent before, send those, and return how many.
+
+    Sending happens inside the transaction. If it fails, the records are rolled back
+    and the next run tries again. A second job running now waits, then skips them.
+    """
+    with connect() as conn:
+        new = [
+            r
+            for r in reminders
+            if conn.execute(
+                "INSERT INTO sent_reminders"
+                " (user_id, deadline_key, deadline_date, days_before)"
+                " VALUES (%s, %s, %s, %s) ON CONFLICT DO NOTHING RETURNING user_id",
+                (user_id, r.deadline.key, r.deadline.date, r.days_before),
+            ).fetchone()
+        ]
+        if new:
+            send(new)
+        return len(new)

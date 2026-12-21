@@ -1,0 +1,7 @@
+# Send only what the reminders image needs. This also keeps .env out of it.
+*
+!requirements.txt
+!app
+!db
+!scripts
+**/__pycache__

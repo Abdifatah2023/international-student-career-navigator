@@ -9,9 +9,12 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from app import db
 from app.auth import CurrentUser
-from app.deadline_rules import NoFilingWindowError, StudentDates, deadlines_for
-
-DISCLAIMER = "Not legal advice. Confirm your dates with your DSO."
+from app.deadline_rules import (
+    DISCLAIMER,
+    NoFilingWindowError,
+    StudentDates,
+    deadlines_for,
+)
 
 router = APIRouter(prefix="/api/deadlines", tags=["deadlines"])
 

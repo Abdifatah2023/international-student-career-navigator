@@ -16,5 +16,33 @@ services:
       interval: 2s
       retries: 30
 
+  # Local test inbox: catches every email, delivers none. Read it at http://127.0.0.1:8025
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    ports:
+      - "127.0.0.1:8025:8025"
+
+  # Cron job that emails deadline reminders once a day.
+  reminders:
+    build:
+      context: .
+      dockerfile: Dockerfile.reminders
+    init: true
+    environment:
+      TZ: America/New_York
+      DATABASE_URL: postgresql://navigator:${POSTGRES_PASSWORD}@db:5432/navigator
+      # To use a real email service later, set these in .env.
+      SMTP_HOST: ${SMTP_HOST:-mailpit}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      SMTP_STARTTLS: ${SMTP_STARTTLS:-false}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:-navigator@example.com}
+    depends_on:
+      db:
+        condition: service_healthy
+      mailpit:
+        condition: service_healthy
+
 volumes:
   pgdata:

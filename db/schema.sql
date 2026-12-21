@@ -34,3 +34,14 @@ CREATE TABLE IF NOT EXISTS student_dates (
     opt_end_date             DATE,
     stem_recommendation_date DATE
 );
+
+-- One row per reminder sent. The primary key is what stops duplicates. If a student
+-- changes a date, deadline_date changes too, so reminders start again for the new date.
+CREATE TABLE IF NOT EXISTS sent_reminders (
+    user_id       BIGINT NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+    deadline_key  TEXT NOT NULL,
+    deadline_date DATE NOT NULL,
+    days_before   INTEGER NOT NULL,
+    sent_at       TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (user_id, deadline_key, deadline_date, days_before)
+);

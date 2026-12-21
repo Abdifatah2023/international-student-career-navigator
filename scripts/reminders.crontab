@@ -1,0 +1,2 @@
+# Every day at 08:00, in the container's time zone (TZ in compose.yaml).
+0 8 * * * cd /srv && python -m scripts.send_reminders > /proc/1/fd/1 2>&1

@@ -22,6 +22,7 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 
 SOURCE_URL = "https://www.uscis.gov/policy-manual/volume-2-part-f-chapter-5"
+DISCLAIMER = "Not legal advice. Confirm your dates with your DSO."
 
 
 class NoFilingWindowError(ValueError):

@@ -1,0 +1,2 @@
+# Shell and cron files must keep Linux line endings.
+*.crontab text eol=lf
