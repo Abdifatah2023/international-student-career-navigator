@@ -18,6 +18,7 @@ header { justify-content: space-between; }
 h1 { font-size: 1.25rem; margin: 0; }
 h2 { font-size: 1.25rem; margin: 0 0 .5rem; }
 section { background: var(--card); border: 1px solid var(--line); border-radius: .5rem; padding: 1.25rem; }
+section + section { margin-top: 1rem; }
 #account-email { overflow-wrap: anywhere; }
 #message { color: var(--error); margin: 0; min-height: 1.5rem; }
 label { display: block; margin-top: .75rem; }
@@ -27,6 +28,14 @@ button.quiet { color: var(--accent); background: transparent; }
 a { color: var(--accent); }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .row { display: flex; gap: .5rem; margin-top: 1rem; }
+/* Columns share label and input rows, so inputs line up when a label wraps. */
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); gap: 0 1rem; }
+.grid > div { display: grid; grid-template-rows: subgrid; grid-row: span 2; align-items: end; }
+.note { color: var(--muted); font-size: .875rem; margin-bottom: 0; }
+#deadlines { margin-top: 1rem; }
+#deadlines li { flex-wrap: wrap; }
+#deadlines .what { flex: 1 1 14rem; }
+#deadlines .when { color: var(--muted); }
 ul { list-style: none; margin: 0; padding: 0; }
 li { display: flex; gap: .75rem; align-items: center; padding: .6rem 0; border-bottom: 1px solid var(--line); }
 li label { flex: 1; min-width: 0; margin: 0; display: flex; gap: .6rem; overflow-wrap: anywhere; }

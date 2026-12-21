@@ -1,15 +1,5 @@
 -- Applied on every app start, so each statement must be safe to repeat.
 
-CREATE TABLE IF NOT EXISTS opt_timelines (
-    id                      BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    program_end_date        DATE NOT NULL,
-    dso_recommendation_date DATE,
-    earliest_filing_date    DATE NOT NULL,
-    latest_filing_date      DATE NOT NULL,
-    created_at              TIMESTAMPTZ NOT NULL DEFAULT now(),
-    CHECK (earliest_filing_date <= latest_filing_date)
-);
-
 CREATE TABLE IF NOT EXISTS users (
     id            BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     email         TEXT NOT NULL UNIQUE CHECK (email = lower(email)),
@@ -34,3 +24,13 @@ CREATE TABLE IF NOT EXISTS checklist_items (
 );
 
 CREATE INDEX IF NOT EXISTS checklist_items_user_id_idx ON checklist_items (user_id);
+
+-- One row per user. Deadlines are worked out from these dates, never stored,
+-- so a rule change cannot leave old deadlines behind.
+CREATE TABLE IF NOT EXISTS student_dates (
+    user_id                  BIGINT PRIMARY KEY REFERENCES users (id) ON DELETE CASCADE,
+    program_end_date         DATE,
+    opt_recommendation_date  DATE,
+    opt_end_date             DATE,
+    stem_recommendation_date DATE
+);

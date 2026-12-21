@@ -11,8 +11,8 @@ FlyRank Internship · Backend Track · Capstone
 | Milestone | State |
 |---|---|
 | M1. One-pager | Done: [docs/one-pager.md](docs/one-pager.md) |
-| M2. Walking skeleton | Done: `POST /api/opt-timelines` |
-| M3. Remaining features | In progress: login and document checklist done |
+| M2. Walking skeleton | Done: one OPT endpoint, since replaced by the deadline tracker |
+| M3. Remaining features | In progress: login, document checklist and deadline tracker done |
 | M4. Run steps, seed script, demo path, concept map | Not started |
 | M5. Overview document | Not started |
 
@@ -41,21 +41,23 @@ Python and PostgreSQL, on free tiers or local tools only.
 
 ## Running it
 
-You need Python 3.13 and Docker. Commands are for Windows PowerShell. Full clean-machine steps will be added in M4.
+You need Python 3.13 and Docker. Commands are for Windows PowerShell, run from the project folder. Full clean-machine steps will be added in M4.
 
 ```powershell
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements-dev.txt
-copy .env.example .env          # then set your own POSTGRES_PASSWORD in .env
+copy .env.example .env          # first time only; then set your own POSTGRES_PASSWORD in .env
 docker compose up -d --wait     # PostgreSQL on port 5433
 uvicorn app.main:app            # app: http://127.0.0.1:8000, API docs: /docs
 python -m pytest                # needs the database running
 ```
 
+Set the password before the first `docker compose up`. PostgreSQL keeps the password it was first created with, so changing `.env` later causes "password authentication failed".
+
 If you already have a `.env` from an earlier version, compare it with `.env.example`: `COOKIE_SECURE=false` is needed for local http.
 
-Use made-up details only. The OPT timeline endpoint is not behind login yet; that comes with the deadline tracker.
+Use made-up details only.
 
 ## Future ideas
 

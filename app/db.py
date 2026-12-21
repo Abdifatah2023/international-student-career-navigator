@@ -1,13 +1,11 @@
 """PostgreSQL access. All SQL is parameterized."""
 
 import os
-from datetime import date, timedelta
+from datetime import timedelta
 from pathlib import Path
 
 import psycopg
 from psycopg.rows import dict_row
-
-from app.opt_rules import FilingWindow
 
 SCHEMA_PATH = Path(__file__).resolve().parent.parent / "db" / "schema.sql"
 
@@ -23,34 +21,6 @@ def connect() -> psycopg.Connection:
 def apply_schema() -> None:
     with connect() as conn:
         conn.execute(SCHEMA_PATH.read_text(encoding="utf-8"))
-
-
-def save_opt_timeline(
-    program_end: date, dso_recommendation: date | None, window: FilingWindow
-) -> int:
-    with connect() as conn:
-        row = conn.execute(
-            """
-            INSERT INTO opt_timelines (program_end_date, dso_recommendation_date,
-                                       earliest_filing_date, latest_filing_date)
-            VALUES (%s, %s, %s, %s)
-            RETURNING id
-            """,
-            (program_end, dso_recommendation, window.earliest, window.latest),
-        ).fetchone()
-        return row["id"]
-
-
-def get_opt_timeline(timeline_id: int) -> dict:
-    with connect() as conn:
-        return conn.execute(
-            """
-            SELECT id, program_end_date, dso_recommendation_date,
-                   earliest_filing_date, latest_filing_date, created_at
-            FROM opt_timelines WHERE id = %s
-            """,
-            (timeline_id,),
-        ).fetchone()
 
 
 class EmailTakenError(Exception):
@@ -147,3 +117,33 @@ def delete_checklist_item(user_id: int, item_id: int) -> bool:
             (item_id, user_id),
         )
         return cur.rowcount == 1
+
+
+def get_student_dates(user_id: int) -> dict | None:
+    with connect() as conn:
+        return conn.execute(
+            """
+            SELECT program_end_date, opt_recommendation_date,
+                   opt_end_date, stem_recommendation_date
+            FROM student_dates WHERE user_id = %s
+            """,
+            (user_id,),
+        ).fetchone()
+
+
+def save_student_dates(user_id: int, dates: dict) -> None:
+    with connect() as conn:
+        conn.execute(
+            """
+            INSERT INTO student_dates (user_id, program_end_date, opt_recommendation_date,
+                                       opt_end_date, stem_recommendation_date)
+            VALUES (%(user_id)s, %(program_end_date)s, %(opt_recommendation_date)s,
+                    %(opt_end_date)s, %(stem_recommendation_date)s)
+            ON CONFLICT (user_id) DO UPDATE SET
+                program_end_date = EXCLUDED.program_end_date,
+                opt_recommendation_date = EXCLUDED.opt_recommendation_date,
+                opt_end_date = EXCLUDED.opt_end_date,
+                stem_recommendation_date = EXCLUDED.stem_recommendation_date
+            """,
+            {"user_id": user_id, **dates},
+        )

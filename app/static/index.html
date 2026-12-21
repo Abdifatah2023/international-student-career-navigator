@@ -34,7 +34,37 @@
       </form>
     </section>
 
-    <section id="checklist-view" hidden>
+    <div id="dashboard" hidden>
+    <section>
+      <h2>OPT and STEM OPT deadlines</h2>
+      <p>Enter the dates you know. Leave the rest empty.</p>
+      <form id="dates-form">
+        <div class="grid">
+          <div>
+            <label for="program_end_date">Program end date</label>
+            <input id="program_end_date" type="date">
+          </div>
+          <div>
+            <label for="opt_recommendation_date">DSO's OPT recommendation in SEVIS</label>
+            <input id="opt_recommendation_date" type="date">
+          </div>
+          <div>
+            <label for="opt_end_date">OPT end date (on your EAD)</label>
+            <input id="opt_end_date" type="date">
+          </div>
+          <div>
+            <label for="stem_recommendation_date">DSO's STEM OPT recommendation in SEVIS</label>
+            <input id="stem_recommendation_date" type="date">
+          </div>
+        </div>
+        <div class="row"><button type="submit">Save dates</button></div>
+      </form>
+      <ul id="deadlines" aria-live="polite"></ul>
+      <p class="note">Days are calendar days. The last STEM OPT day shown is the day
+        before your OPT ends, to be safe.</p>
+    </section>
+
+    <section>
       <h2>Document checklist</h2>
       <p id="progress"></p>
       <ul id="items"></ul>
@@ -44,6 +74,7 @@
         <button type="submit">Add</button>
       </form>
     </section>
+    </div>
   </main>
 
   <footer>Not legal advice. Confirm your documents and dates with your DSO.</footer>
