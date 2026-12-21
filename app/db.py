@@ -226,3 +226,41 @@ def search_employers(search_name: str, limit: int) -> list[dict]:
             """,
             {"q": search_name, "limit": limit},
         ).fetchall()
+
+
+def log_llm_call(call: dict) -> None:
+    with connect() as conn:
+        conn.execute(
+            """
+            INSERT INTO llm_calls (user_id, provider, model, succeeded,
+                                   input_tokens, output_tokens, cost_usd)
+            VALUES (%(user_id)s, %(provider)s, %(model)s, %(succeeded)s,
+                    %(input_tokens)s, %(output_tokens)s, %(cost_usd)s)
+            """,
+            call,
+        )
+
+
+def list_llm_calls(user_id: int, limit: int) -> list[dict]:
+    with connect() as conn:
+        return conn.execute(
+            """
+            SELECT called_at, provider, model, succeeded,
+                   input_tokens, output_tokens, cost_usd
+            FROM llm_calls WHERE user_id = %s ORDER BY id DESC LIMIT %s
+            """,
+            (user_id, limit),
+        ).fetchall()
+
+
+def total_llm_calls(user_id: int) -> dict:
+    with connect() as conn:
+        return conn.execute(
+            """
+            SELECT count(*) AS calls,
+                   coalesce(sum(cost_usd), 0) AS cost_usd,
+                   count(*) FILTER (WHERE cost_usd IS NULL) AS calls_without_cost
+            FROM llm_calls WHERE user_id = %s
+            """,
+            (user_id,),
+        ).fetchone()

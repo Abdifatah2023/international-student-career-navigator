@@ -59,3 +59,19 @@ CREATE TABLE IF NOT EXISTS employers (
                          (regexp_replace(lower(name), '[^a-z0-9]', '', 'g')) STORED,
     PRIMARY KEY (name, fiscal_year)
 );
+
+-- One row per LLM call, including failed ones. Questions and answers are not stored.
+CREATE TABLE IF NOT EXISTS llm_calls (
+    id            BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    user_id       BIGINT NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+    called_at     TIMESTAMPTZ NOT NULL DEFAULT now(),
+    provider      TEXT NOT NULL,
+    model         TEXT NOT NULL,
+    succeeded     BOOLEAN NOT NULL,
+    -- NULL means unknown, which is not the same as zero.
+    input_tokens  INTEGER,
+    output_tokens INTEGER,
+    cost_usd      NUMERIC(14, 8)
+);
+
+CREATE INDEX IF NOT EXISTS llm_calls_user_id_idx ON llm_calls (user_id, id DESC);

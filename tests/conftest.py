@@ -15,6 +15,7 @@ from psycopg.conninfo import make_conninfo
 def client():
     load_dotenv()
     os.environ["COOKIE_SECURE"] = "false"  # the test client uses plain http
+    os.environ["LLM_PROVIDER"] = "fake"  # tests never call a real model
     dev_url = os.environ["DATABASE_URL"]
     name = f"navigator_test_{uuid.uuid4().hex[:8]}"
     with psycopg.connect(dev_url, autocommit=True, connect_timeout=5) as admin:

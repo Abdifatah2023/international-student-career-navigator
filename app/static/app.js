@@ -26,6 +26,8 @@ function showLogin() {
   $("items").replaceChildren();
   $("deadlines").replaceChildren();
   $("dates-form").reset();
+  $("cost-total").textContent = "";
+  $("cost-calls").replaceChildren();
   $("employer-form").reset();
   $("employer-results").replaceChildren();
   $("account").hidden = true;
@@ -34,9 +36,10 @@ function showLogin() {
 }
 
 async function showDashboard(user) {
-  const [tracker, checklist] = await Promise.all([
+  const [tracker, checklist, costLog] = await Promise.all([
     api("GET", "/deadlines"),
     api("GET", "/checklist"),
+    api("GET", "/llm-calls"),
   ]);
   items = checklist;
   $("account-email").textContent = user.email;
@@ -44,6 +47,7 @@ async function showDashboard(user) {
   $("login-view").hidden = true;
   $("dashboard").hidden = false;
   renderTracker(tracker);
+  renderCostLog(costLog);
   render();
 }
 
@@ -108,15 +112,6 @@ function renderTracker(tracker) {
   }));
 }
 
-const EMPLOYER_COLUMNS = [
-  ["Employer", "name"],
-  ["Year", "fiscal_year"],
-  ["New: approved", "initial_approvals"],
-  ["New: denied", "initial_denials"],
-  ["Continuing: approved", "continuing_approvals"],
-  ["Continuing: denied", "continuing_denials"],
-];
-
 function element(tag, text, className = "") {
   const node = document.createElement(tag);
   node.textContent = text;
@@ -124,29 +119,35 @@ function element(tag, text, className = "") {
   return node;
 }
 
+// Build a table from column titles and rows of ready-to-show text.
+function table(titles, rows) {
+  const grid = document.createElement("table");
+  const head = grid.createTHead().insertRow();
+  for (const title of titles) {
+    const th = element("th", title);
+    th.scope = "col";
+    head.append(th);
+  }
+  const body = grid.createTBody();
+  for (const cells of rows) body.insertRow().append(...cells.map((c) => element("td", c)));
+  const scroll = document.createElement("div");
+  scroll.className = "scroll";
+  scroll.append(grid);
+  return scroll;
+}
+
+const count = (number) => (number === null ? "unknown" : number.toLocaleString("en-US"));
+const dollars = (cost) => (cost === null ? "unknown" : `$${cost.toFixed(6)}`);
+
 function renderEmployers(result) {
   const parts = [];
   if (result.employers.length) {
-    const table = document.createElement("table");
-    const head = table.createTHead().insertRow();
-    for (const [title] of EMPLOYER_COLUMNS) {
-      const th = element("th", title);
-      th.scope = "col";
-      head.append(th);
-    }
-    const body = table.createTBody();
-    for (const employer of result.employers) {
-      const row = body.insertRow();
-      for (const [, key] of EMPLOYER_COLUMNS) {
-        // The year is a label, so it gets no thousands separator.
-        const value = employer[key];
-        row.append(element("td", key === "fiscal_year" ? value : value.toLocaleString("en-US")));
-      }
-    }
-    const scroll = document.createElement("div");
-    scroll.className = "scroll";
-    scroll.append(table);
-    parts.push(scroll);
+    parts.push(table(
+      ["Employer", "Year", "New: approved", "New: denied", "Continuing: approved",
+        "Continuing: denied"],
+      result.employers.map((e) => [e.name, e.fiscal_year, count(e.initial_approvals),
+        count(e.initial_denials), count(e.continuing_approvals), count(e.continuing_denials)]),
+    ));
     if (result.more) {
       parts.push(element("p", "Only the first matches are shown. Type more of the name."));
     }
@@ -156,6 +157,18 @@ function renderEmployers(result) {
   const note = element("p", `${result.note} `, "note");
   note.append(sourceLink(result.source_url, "employer data"));
   $("employer-results").replaceChildren(...parts, note);
+}
+
+function renderCostLog(log) {
+  let total = `${log.calls} calls, estimated cost ${dollars(log.cost_usd)}`;
+  if (log.calls_without_cost) total += ` (cost unknown for ${log.calls_without_cost})`;
+  $("cost-total").textContent = total;
+  $("cost-calls").replaceChildren(...(log.latest.length ? [table(
+    ["Time", "Model", "Result", "Tokens in", "Tokens out", "Cost"],
+    log.latest.map((c) => [new Date(c.called_at).toLocaleString("en-US"), c.model,
+      c.succeeded ? "OK" : "Failed", count(c.input_tokens), count(c.output_tokens),
+      dollars(c.cost_usd)]),
+  )] : []));
 }
 
 // User text is only ever set with textContent, so it can never run as HTML.
