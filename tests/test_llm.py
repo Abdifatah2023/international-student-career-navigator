@@ -72,15 +72,15 @@ def test_hosted_call_is_sent_and_priced(user, hosted, monkeypatch):
     assert call["cost_usd"] == pytest.approx(0.0009)  # 1000 x $0.50/M + 200 x $2/M
 
 
-def test_ollama_is_the_default_and_free(user, monkeypatch):
+def test_local_model_is_the_default_and_free(user, monkeypatch):
     for name in ("LLM_PROVIDER", "LLM_MODEL", "LLM_BASE_URL"):
         monkeypatch.delenv(name, raising=False)
     requests = answer_with(monkeypatch, json=GOOD)
     llm.chat(user.id, MESSAGES)
-    assert requests[0][0] == "http://127.0.0.1:11434/v1/chat/completions"
+    assert requests[0][0] == "http://127.0.0.1:8081/v1/chat/completions"
     assert requests[0][1]["headers"] == {}
     call = user.get(URL).json()["latest"][0]
-    assert (call["provider"], call["cost_usd"]) == ("ollama", 0)
+    assert (call["provider"], call["cost_usd"]) == ("local", 0)
 
 
 @pytest.mark.parametrize(

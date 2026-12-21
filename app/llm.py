@@ -1,7 +1,7 @@
 """The only place that calls a language model, so every call is logged.
 
 LLM_PROVIDER picks where calls go:
-- ollama (default): a free model on this computer, no key;
+- local (default): the free model in compose.yaml, no key;
 - hosted: any service with an OpenAI-style API;
 - fake: a fixed answer with no network, for tests.
 """
@@ -39,14 +39,14 @@ def _price(name: str) -> Decimal | None:
 
 
 def load_settings() -> Settings:
-    provider = os.environ.get("LLM_PROVIDER") or "ollama"
+    provider = os.environ.get("LLM_PROVIDER") or "local"
     if provider == "fake":
         return Settings("fake", "fake", input_price=Decimal(0), output_price=Decimal(0))
-    if provider == "ollama":
+    if provider == "local":
         return Settings(
-            "ollama",
-            os.environ.get("LLM_MODEL") or "llama3.2:3b",
-            os.environ.get("LLM_BASE_URL") or "http://127.0.0.1:11434/v1",
+            "local",
+            os.environ.get("LLM_MODEL") or "granite-4.0-micro",
+            os.environ.get("LLM_BASE_URL") or "http://127.0.0.1:8081/v1",
             input_price=Decimal(0),
             output_price=Decimal(0),
         )
@@ -69,7 +69,7 @@ def load_settings() -> Settings:
             _price("LLM_INPUT_PRICE_PER_MILLION"),
             _price("LLM_OUTPUT_PRICE_PER_MILLION"),
         )
-    raise RuntimeError("LLM_PROVIDER must be ollama, hosted or fake.")
+    raise RuntimeError("LLM_PROVIDER must be local, hosted or fake.")
 
 
 def estimate_cost(

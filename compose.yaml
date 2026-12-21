@@ -44,5 +44,31 @@ services:
       mailpit:
         condition: service_healthy
 
+  # Local language model: IBM Granite 4.0 Micro (Apache 2.0) on llama.cpp, processor only.
+  # The first start downloads about 2.1 GB into the "models" volume.
+  llm:
+    image: ghcr.io/ggml-org/llama.cpp:server@sha256:ab99642c0973d2fd4ba23b8ebfd3431b68f3008fcb2ba0273ef26958828b7131
+    environment:
+      LLAMA_CACHE: /models
+    command:
+      - --model-url
+      - https://huggingface.co/ibm-granite/granite-4.0-micro-GGUF/resolve/55cded3dcb8ab9f0fdd5373f4e960ffb7fda1c61/granite-4.0-micro-Q4_K_M.gguf
+      - --alias
+      - granite-4.0-micro
+      - --ctx-size
+      - "8192"
+      - --parallel
+      - "1"
+    ports:
+      - "127.0.0.1:8081:8080"
+    volumes:
+      - models:/models
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://127.0.0.1:8080/health"]
+      interval: 5s
+      # Leaves time for the first download.
+      start_period: 60m
+
 volumes:
   pgdata:
+  models:

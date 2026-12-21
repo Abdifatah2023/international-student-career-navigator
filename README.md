@@ -48,7 +48,7 @@ python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements-dev.txt
 copy .env.example .env          # first time only; then set your own POSTGRES_PASSWORD in .env
-docker compose up -d --wait     # PostgreSQL, test inbox and reminder job
+docker compose up -d --wait     # database, test inbox, reminder job and language model
 python -m scripts.seed          # loads the employer data
 uvicorn app.main:app            # app: http://127.0.0.1:8000, API docs: /docs
 python -m pytest                # needs the database running
@@ -81,7 +81,9 @@ The USCIS file is not a full year: it adds up to about 177,000 approvals, while 
 
 ### Language model and cost log
 
-`LLM_PROVIDER` picks the language model: `ollama` (default, local and free), `hosted` (any service with an OpenAI-style API) or `fake` (a fixed answer, used by the tests). The settings are listed in `.env.example`. The local model itself is not set up yet.
+`LLM_PROVIDER` picks the language model: `local` (default, free, no key), `hosted` (any service with an OpenAI-style API) or `fake` (a fixed answer, used by the tests). The settings are listed in `.env.example`.
+
+The local model is [IBM Granite 4.0 Micro](https://huggingface.co/ibm-granite/granite-4.0-micro-GGUF) (Apache 2.0), run by [llama.cpp](https://github.com/ggml-org/llama.cpp) in Docker. The first `docker compose up` downloads about 2.5 GB, so it can take a while.
 
 Every call is logged with its model, tokens, estimated cost and time, including failed calls. Questions and answers are not stored.
 
