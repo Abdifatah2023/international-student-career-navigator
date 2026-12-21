@@ -2,6 +2,7 @@
 
 const $ = (id) => document.getElementById(id);
 let items = [];
+let visit = 0; // changes at logout, so a late answer is never shown to someone else
 
 async function api(method, path, body) {
   const response = await fetch(`/api${path}`, {
@@ -22,6 +23,9 @@ async function api(method, path, body) {
 }
 
 function showLogin() {
+  visit += 1;
+  $("question-form").reset();
+  $("answer").replaceChildren();
   items = [];
   $("items").replaceChildren();
   $("deadlines").replaceChildren();
@@ -159,6 +163,41 @@ function renderEmployers(result) {
   $("employer-results").replaceChildren(...parts, note);
 }
 
+const ANSWER_NOTES = {
+  not_covered: "The saved official pages do not answer this. Please ask your DSO.",
+  unverified: "The AI's answer could not be matched to the official pages, so it is not"
+    + " shown. These passages are the closest match:",
+};
+
+function renderAnswer(answer) {
+  const parts = [];
+  if (answer.status === "answered") {
+    const text = answer.sentences.map((s) => `${s.text} [${s.source}]`).join(" ");
+    parts.push(
+      element("p", text, "sentences"),
+      element("p", "This answer was written by AI and may leave out conditions. Check below"
+        + " which case each source covers: a STEM OPT rule may not apply to regular OPT."),
+    );
+  } else {
+    parts.push(element("p", ANSWER_NOTES[answer.status]));
+  }
+  for (const source of answer.sources) {
+    const details = document.createElement("details");
+    details.open = true; // the reader should see the source, not only the answer
+    // A page's opening passage has no heading.
+    const name = [source.title, source.heading].filter(Boolean).join(" > ");
+    details.append(
+      element("summary", `[${source.number}] ${name}`),
+      element("p", source.text, "passage"),
+    );
+    const read = element("p", `Page read on ${source.read_on}. `);
+    read.append(sourceLink(source.url, source.title));
+    parts.push(details, read);
+  }
+  parts.push(element("p", answer.disclaimer, "note"));
+  $("answer").replaceChildren(...parts);
+}
+
 function renderCostLog(log) {
   let total = `${log.calls} calls, estimated cost ${dollars(log.cost_usd)}`;
   if (log.calls_without_cost) total += ` (cost unknown for ${log.calls_without_cost})`;
@@ -259,6 +298,28 @@ $("employer-form").addEventListener("submit", (event) => {
     $("employer-results").replaceChildren();
     const query = new URLSearchParams({ q: $("employer-name").value });
     renderEmployers(await api("GET", `/employers?${query}`));
+  });
+});
+
+$("question-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const button = event.target.querySelector("button");
+  const asked = visit;
+  run(async () => {
+    button.disabled = true;
+    $("answer").replaceChildren(
+      element("p", "Reading the official pages. This can take about a minute."));
+    try {
+      const answer = await api("POST", "/questions", { question: $("question").value });
+      if (asked === visit) renderAnswer(answer);
+    } catch (error) {
+      if (asked !== visit) return;
+      $("answer").replaceChildren();
+      throw error;
+    } finally {
+      button.disabled = false;
+    }
+    if (asked === visit) renderCostLog(await api("GET", "/llm-calls"));
   });
 });
 

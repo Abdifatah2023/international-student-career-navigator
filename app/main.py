@@ -11,7 +11,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from app import auth, checklist, costs, db, deadlines, employers
+from app import auth, checklist, costs, db, deadlines, employers, qa
 
 load_dotenv()  # does not override variables that are already set
 
@@ -30,6 +30,7 @@ app.include_router(checklist.router)
 app.include_router(deadlines.router)
 app.include_router(employers.router)
 app.include_router(costs.router)
+app.include_router(qa.router)
 
 
 @app.middleware("http")

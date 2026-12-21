@@ -69,6 +69,36 @@ services:
       # Leaves time for the first download.
       start_period: 60m
 
+  # Search model: turns text into vectors, so questions find passages by meaning.
+  # The first start downloads about 150 MB.
+  embed:
+    image: ghcr.io/ggml-org/llama.cpp:server@sha256:ab99642c0973d2fd4ba23b8ebfd3431b68f3008fcb2ba0273ef26958828b7131
+    environment:
+      LLAMA_CACHE: /models
+    command:
+      - --model-url
+      - https://huggingface.co/nomic-ai/nomic-embed-text-v1.5-GGUF/resolve/0188c9bf409793f810680a5a431e7b899c46104c/nomic-embed-text-v1.5.Q8_0.gguf
+      - --alias
+      - nomic-embed-text-v1.5
+      - --embeddings
+      - --ctx-size
+      - "2048"
+      - --batch-size
+      - "2048"
+      - --ubatch-size
+      - "2048"
+      - --parallel
+      - "1"
+    ports:
+      - "127.0.0.1:8082:8080"
+    volumes:
+      - embed-models:/models
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://127.0.0.1:8080/health"]
+      interval: 5s
+      start_period: 60m
+
 volumes:
   pgdata:
+  embed-models:
   models:

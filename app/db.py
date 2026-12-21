@@ -264,3 +264,49 @@ def total_llm_calls(user_id: int) -> dict:
             """,
             (user_id,),
         ).fetchone()
+
+
+def replace_passages(rows: list[dict]) -> int:
+    with connect() as conn, conn.cursor() as cur:
+        cur.execute("DELETE FROM passages")
+        cur.executemany(
+            """
+            INSERT INTO passages (title, url, read_on, heading, text, embedding)
+            VALUES (%(title)s, %(url)s, %(read_on)s, %(heading)s, %(text)s,
+                    %(embedding)s::float8[]::vector)
+            """,
+            rows,
+        )
+        return len(rows)
+
+
+def passages_by_meaning(embedding: list[float], limit: int) -> list[dict]:
+    """Passages with the closest vectors. similarity is 1 for the same direction."""
+    with connect() as conn:
+        return conn.execute(
+            """
+            SELECT id, title, url, read_on, heading, text,
+                   1 - (embedding <=> %(e)s::float8[]::vector) AS similarity
+            FROM passages ORDER BY embedding <=> %(e)s::float8[]::vector, id
+            LIMIT %(limit)s
+            """,
+            {"e": embedding, "limit": limit},
+        ).fetchall()
+
+
+def passages_by_keywords(question: str, limit: int) -> list[dict]:
+    """Passages that share the most important words with the question."""
+    with connect() as conn:
+        return conn.execute(
+            """
+            -- plainto_tsquery asks for every word (&). Any word (|) suits questions better.
+            WITH q AS (
+                SELECT replace(plainto_tsquery('english', %(q)s)::text, '&', '|')::tsquery AS words
+            )
+            SELECT id, title, url, read_on, heading, text
+            FROM passages, q WHERE keywords @@ words
+            ORDER BY ts_rank(keywords, words, 1) DESC, id
+            LIMIT %(limit)s
+            """,
+            {"q": question, "limit": limit},
+        ).fetchall()

@@ -75,3 +75,18 @@ CREATE TABLE IF NOT EXISTS llm_calls (
 );
 
 CREATE INDEX IF NOT EXISTS llm_calls_user_id_idx ON llm_calls (user_id, id DESC);
+
+-- Saved text of official pages, for the Q&A. Loaded by scripts/seed.py.
+CREATE EXTENSION IF NOT EXISTS vector;
+
+CREATE TABLE IF NOT EXISTS passages (
+    id        BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    title     TEXT NOT NULL,
+    url       TEXT NOT NULL,
+    read_on   DATE NOT NULL,
+    heading   TEXT NOT NULL,
+    text      TEXT NOT NULL,
+    embedding VECTOR(768) NOT NULL,
+    keywords  TSVECTOR NOT NULL GENERATED ALWAYS AS
+              (to_tsvector('english', title || ' ' || heading || ' ' || text)) STORED
+);

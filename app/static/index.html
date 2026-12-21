@@ -87,6 +87,19 @@
     </section>
 
     <section>
+      <h2>Ask about OPT rules</h2>
+      <p>Answers come only from five saved USCIS and Study in the States pages, with
+        links. Please leave out personal details.</p>
+      <form id="question-form" class="row">
+        <label for="question" class="visually-hidden">Your question</label>
+        <input id="question" minlength="5" maxlength="300" required
+               placeholder="How many days can I be unemployed on OPT?">
+        <button type="submit">Ask</button>
+      </form>
+      <div id="answer" aria-live="polite"></div>
+    </section>
+
+    <section>
       <h2>AI cost log</h2>
       <p id="cost-total"></p>
       <div id="cost-calls"></div>

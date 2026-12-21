@@ -12,7 +12,7 @@ FlyRank Internship · Backend Track · Capstone
 |---|---|
 | M1. One-pager | Done: [docs/one-pager.md](docs/one-pager.md) |
 | M2. Walking skeleton | Done: one OPT endpoint, since replaced by the deadline tracker |
-| M3. Remaining features | In progress: login, document checklist, deadline tracker, email reminders, employer lookup, LLM provider switch and cost log done |
+| M3. Remaining features | Done: login, document checklist, deadline tracker, email reminders, employer lookup, LLM provider switch, cost log and cited Q&A |
 | M4. Run steps, seed script, demo path, concept map | Not started |
 | M5. Overview document | Not started |
 
@@ -49,7 +49,7 @@ python -m venv .venv
 pip install -r requirements-dev.txt
 copy .env.example .env          # first time only; then set your own POSTGRES_PASSWORD in .env
 docker compose up -d --wait     # database, test inbox, reminder job and language model
-python -m scripts.seed          # loads the employer data
+python -m scripts.seed          # loads employers and official pages (about a minute)
 uvicorn app.main:app            # app: http://127.0.0.1:8000, API docs: /docs
 python -m pytest                # needs the database running
 ```
@@ -79,11 +79,21 @@ A simulated day is saved as really sent, so use it only with demo accounts. Afte
 
 The USCIS file is not a full year: it adds up to about 177,000 approvals, while [USCIS reported 386,318](https://www.uscis.gov/sites/default/files/document/reports/OLA_Signed_H-1B_Characteristics_Congressional_Report_FY2023.pdf) for FY 2023. The app says so next to every result.
 
+### Cited Q&A
+
+Answers come only from `data/official_pages.json`: the saved text of five USCIS and Study in the States pages, each with its link and the date it was read. The app never reads live pages. `scripts/build_pages.py` made the file from saved copies.
+
+1. **Search:** `pgvector` finds passages by meaning and PostgreSQL full-text search finds them by keyword. Each finds passages the other misses.
+2. **Answer:** the model may use only the four passages found.
+3. **Check:** the app compares every sentence with the passages. It corrects wrong citations, and hides an answer that uses numbers or wording no passage has.
+
+The check compares words, not meaning, so it can miss an error such as a dropped "not", or an answer that leaves out a condition like "only for STEM OPT". That is why the passages are always shown with the answer.
+
 ### Language model and cost log
 
 `LLM_PROVIDER` picks the language model: `local` (default, free, no key), `hosted` (any service with an OpenAI-style API) or `fake` (a fixed answer, used by the tests). The settings are listed in `.env.example`.
 
-The local model is [IBM Granite 4.0 Micro](https://huggingface.co/ibm-granite/granite-4.0-micro-GGUF) (Apache 2.0), run by [llama.cpp](https://github.com/ggml-org/llama.cpp) in Docker. The first `docker compose up` downloads about 2.5 GB, so it can take a while.
+The local model is [IBM Granite 4.0 Micro](https://huggingface.co/ibm-granite/granite-4.0-micro-GGUF) (Apache 2.0), run by [llama.cpp](https://github.com/ggml-org/llama.cpp) in Docker. A second small model, [nomic-embed-text](https://huggingface.co/nomic-ai/nomic-embed-text-v1.5-GGUF) (Apache 2.0), powers the search. The first `docker compose up` downloads about 2.5 GB, so it can take a while. On a laptop without a graphics card, an answer takes about a minute.
 
 Every call is logged with its model, tokens, estimated cost and time, including failed calls. Questions and answers are not stored.
 
