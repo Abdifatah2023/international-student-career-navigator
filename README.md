@@ -2,7 +2,7 @@
 
 A web app that helps F-1 international students track OPT and STEM OPT deadlines, look up employers with visa sponsorship history, and get cited answers from official immigration pages, all in one dashboard.
 
-FlyRank Internship · Backend Track · Capstone · [One-pager](docs/one-pager.md)
+FlyRank Internship · Backend Track · Capstone · [One-pager](docs/one-pager.md) · [My 10x Solution](docs/My%2010x%20Solution%20-%20Cabdifataax%20Maxamuud.md)
 
 > **Not legal advice.** Confirm any decision with your DSO or an immigration attorney. This project uses made-up demo data only.
 
